@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>PocketCut — Мобильный видеоредактор</title>
+  <script src="https://cdn.jsdelivr.net/npm/mpegts.js@1.7.3/dist/mpegts.min.js"></script>
   <style>
     :root {
       --bg-primary: #0b0b0e;
@@ -588,7 +589,7 @@
     <button type="button" class="btn-upload-header" id="headerUploadBtn">
       <span>📁 Открыть видео</span>
     </button>
-    <input type="file" id="fileInput" class="hidden-input" accept="video/*" />
+    <input type="file" id="fileInput" class="hidden-input" accept="video/*,.ts,.m2ts" />
   </header>
 
   <main>
@@ -599,7 +600,7 @@
         <div class="empty-icon">🎬</div>
         <div style="font-weight: 600; font-size: 1rem;">Загрузите видео для монтажа</div>
         <div style="font-size: 0.82rem; color: var(--text-muted); max-width: 260px;">
-          Покадровая обрезка ЧЧ:ММ:СС:КК, сверхточная скорость и рендер от 1p до 4K
+          MP4, WebM, MOV и .TS • Обрезка ЧЧ:ММ:СС:КК, скорость и рендер от 1p до 4K
         </div>
         <button type="button" class="btn-primary-large" id="centerUploadBtn">Выбрать файл</button>
       </div>
@@ -834,13 +835,14 @@
 
       // Application State
       const FPS = 30;
-      let fitMode = 'cover'; // 'cover' | 'stretch'
+      let fitMode = 'cover';
       let isVideoLoaded = false;
       let isRendering = false;
       let trimStartSec = 0;
       let trimEndSec = 0;
       let currentObjectURL = null;
       let downloadObjectURL = null;
+      let mpegtsPlayer = null;
       let mediaRecorder = null;
       let recordedChunks = [];
 
@@ -849,7 +851,6 @@
       let audioSourceNode = null;
       let audioDestNode = null;
 
-      // Timecode Helpers: HH:MM:SS:FF
       function secondsToTimecode(seconds, fps = FPS) {
         if (!Number.isFinite(seconds) || seconds < 0) return '00:00:00:00';
         const totalFrames = Math.round(seconds * fps);
@@ -886,7 +887,6 @@
         return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}.${tenths}`;
       }
 
-      // Safe Input Parsers
       function getSafeSpeed() {
         const raw = parseFloat(String(speedInput.value).replace(',', '.'));
         if (!Number.isFinite(raw) || raw <= 0) return 1;
@@ -916,14 +916,21 @@
         return { width: targetW, height: targetH, aspect };
       }
 
+      function getEffectiveDuration() {
+        if (Number.isFinite(sourceVideo.duration) && sourceVideo.duration > 0 && sourceVideo.duration !== Infinity) {
+          return sourceVideo.duration;
+        }
+        return Math.max(trimEndSec, sourceVideo.currentTime, 1);
+      }
+
       function syncTrimUI() {
-        if (!isVideoLoaded || !Number.isFinite(sourceVideo.duration) || sourceVideo.duration <= 0) {
+        if (!isVideoLoaded) {
           trimHighlight.style.left = '0%';
           trimHighlight.style.width = '100%';
           return;
         }
 
-        const dur = sourceVideo.duration;
+        const dur = getEffectiveDuration();
         trimStartSec = Math.max(0, Math.min(trimStartSec, dur));
         trimEndSec = Math.max(trimStartSec + 1 / FPS, Math.min(trimEndSec, dur));
         if (trimEndSec > dur) trimEndSec = dur;
@@ -976,11 +983,12 @@
       }
 
       function updateTimeUI() {
-        if (!isVideoLoaded || !Number.isFinite(sourceVideo.duration)) {
+        if (!isVideoLoaded) {
           currentTimecodeLabel.textContent = '00:00:00:00';
           outputDurationLabel.textContent = 'Итог: 00:00.0';
           return;
         }
+        const dur = getEffectiveDuration();
         const speed = getSafeSpeed();
         const trimmedSpan = Math.max(0, trimEndSec - trimStartSec);
         const totalOutput = trimmedSpan / speed;
@@ -989,7 +997,7 @@
         outputDurationLabel.textContent = `Итог: ${formatDurationShort(totalOutput)}`;
 
         if (!seekSlider.matches(':active')) {
-          seekSlider.value = String((sourceVideo.currentTime / sourceVideo.duration) * 100 || 0);
+          seekSlider.value = String((sourceVideo.currentTime / dur) * 100 || 0);
         }
       }
 
@@ -1028,10 +1036,8 @@
         }
       }
 
-      // Main animation & boundary enforcement loop
       function renderLoop() {
         if (isVideoLoaded) {
-          // Stop playback or export accurately at trimEndSec
           if (!sourceVideo.paused && sourceVideo.currentTime >= trimEndSec) {
             if (isRendering) {
               finishExport();
@@ -1056,7 +1062,6 @@
       }
       requestAnimationFrame(renderLoop);
 
-      // Web Audio setup
       function ensureAudioRouting() {
         if (audioCtx) {
           if (audioCtx.state === 'suspended') audioCtx.resume();
@@ -1073,7 +1078,29 @@
         audioSourceNode.connect(audioDestNode);
       }
 
-      // File Loading
+      function cleanupMediaSource() {
+        if (mpegtsPlayer) {
+          try {
+            mpegtsPlayer.pause();
+            mpegtsPlayer.unload();
+            mpegtsPlayer.detachMediaElement();
+            mpegtsPlayer.destroy();
+          } catch (e) {}
+          mpegtsPlayer = null;
+        }
+        if (currentObjectURL) {
+          URL.revokeObjectURL(currentObjectURL);
+          currentObjectURL = null;
+        }
+        sourceVideo.removeAttribute('src');
+        sourceVideo.load();
+      }
+
+      function isTransportStreamFile(file) {
+        const name = (file.name || '').toLowerCase();
+        return name.endsWith('.ts') || name.endsWith('.m2ts') || file.type === 'video/mp2t';
+      }
+
       function triggerFilePicker() {
         if (isRendering) return;
         fileInput.click();
@@ -1086,14 +1113,30 @@
         const file = e.target.files && e.target.files[0];
         if (!file) return;
 
-        if (currentObjectURL) URL.revokeObjectURL(currentObjectURL);
-        currentObjectURL = URL.createObjectURL(file);
+        cleanupMediaSource();
+        isVideoLoaded = false;
 
-        sourceVideo.src = currentObjectURL;
-        sourceVideo.load();
+        const objectUrl = URL.createObjectURL(file);
+        currentObjectURL = objectUrl;
+
+        if (isTransportStreamFile(file) && window.mpegts && window.mpegts.isSupported()) {
+          mpegtsPlayer = window.mpegts.createPlayer({
+            type: 'mpegts',
+            isLive: false,
+            url: objectUrl
+          }, {
+            enableWorker: false
+          });
+          mpegtsPlayer.attachMediaElement(sourceVideo);
+          mpegtsPlayer.load();
+        } else {
+          sourceVideo.src = objectUrl;
+          sourceVideo.load();
+        }
       });
 
-      sourceVideo.addEventListener('loadedmetadata', () => {
+      function onMediaReady() {
+        if (isVideoLoaded) return;
         isVideoLoaded = true;
         emptyState.style.display = 'none';
         previewCanvas.style.display = 'block';
@@ -1115,12 +1158,19 @@
           aspectHeightInput.value = sourceVideo.videoHeight;
         }
 
+        const dur = getEffectiveDuration();
         trimStartSec = 0;
-        trimEndSec = sourceVideo.duration;
+        trimEndSec = dur;
         sourceVideo.currentTime = 0;
 
         syncTrimUI();
         updateSettings();
+      }
+
+      sourceVideo.addEventListener('loadedmetadata', onMediaReady);
+      sourceVideo.addEventListener('loadeddata', () => {
+        if (!isVideoLoaded) onMediaReady();
+        drawCurrentFrame();
       });
 
       sourceVideo.addEventListener('seeked', () => {
@@ -1143,7 +1193,6 @@
         }
       });
 
-      // Play / Pause & Seek Controls
       playPauseBtn.addEventListener('click', () => {
         if (!isVideoLoaded || isRendering) return;
         ensureAudioRouting();
@@ -1161,11 +1210,10 @@
       seekSlider.addEventListener('input', () => {
         if (!isVideoLoaded || isRendering) return;
         const pct = parseFloat(seekSlider.value) / 100;
-        sourceVideo.currentTime = pct * sourceVideo.duration;
+        sourceVideo.currentTime = pct * getEffectiveDuration();
         updateTimeUI();
       });
 
-      // Frame-by-frame step buttons
       stepBackBtn.addEventListener('click', () => {
         if (!isVideoLoaded || isRendering) return;
         sourceVideo.pause();
@@ -1175,10 +1223,9 @@
       stepForwardBtn.addEventListener('click', () => {
         if (!isVideoLoaded || isRendering) return;
         sourceVideo.pause();
-        sourceVideo.currentTime = Math.min(sourceVideo.duration, sourceVideo.currentTime + 1 / FPS);
+        sourceVideo.currentTime = Math.min(getEffectiveDuration(), sourceVideo.currentTime + 1 / FPS);
       });
 
-      // Trim Timecode Input Parsing & Grab Current Frame Buttons
       trimStartInput.addEventListener('change', () => {
         if (!isVideoLoaded) return;
         const parsed = timecodeToSeconds(trimStartInput.value);
@@ -1193,13 +1240,12 @@
         if (!isVideoLoaded) return;
         const parsed = timecodeToSeconds(trimEndInput.value);
         if (Number.isFinite(parsed)) {
-          trimEndSec = Math.min(sourceVideo.duration, Math.max(parsed, trimStartSec + 1 / FPS));
+          trimEndSec = Math.min(getEffectiveDuration(), Math.max(parsed, trimStartSec + 1 / FPS));
           sourceVideo.currentTime = trimEndSec;
         }
         syncTrimUI();
       });
 
-      // Button 1: Capture current frame as Start Timecode
       grabStartBtn.addEventListener('click', () => {
         if (!isVideoLoaded || isRendering) return;
         trimStartSec = Math.min(sourceVideo.currentTime, trimEndSec - 1 / FPS);
@@ -1207,18 +1253,17 @@
         syncTrimUI();
       });
 
-      // Button 2: Capture current frame as End Timecode
       grabEndBtn.addEventListener('click', () => {
         if (!isVideoLoaded || isRendering) return;
         trimEndSec = Math.max(sourceVideo.currentTime, trimStartSec + 1 / FPS);
-        trimEndSec = Math.min(sourceVideo.duration, trimEndSec);
+        trimEndSec = Math.min(getEffectiveDuration(), trimEndSec);
         syncTrimUI();
       });
 
       resetTrimBtn.addEventListener('click', () => {
         if (!isVideoLoaded || isRendering) return;
         trimStartSec = 0;
-        trimEndSec = sourceVideo.duration;
+        trimEndSec = getEffectiveDuration();
         syncTrimUI();
       });
 
@@ -1234,7 +1279,6 @@
         sourceVideo.currentTime = trimEndSec;
       });
 
-      // Parameter Input Listeners
       [speedInput, aspectWidthInput, aspectHeightInput, qualityInput].forEach((input) => {
         input.addEventListener('input', updateSettings);
         input.addEventListener('blur', () => {
@@ -1246,7 +1290,6 @@
         });
       });
 
-      // Fit Mode Switcher
       fitModeSwitch.addEventListener('click', (e) => {
         const btn = e.target.closest('.seg-btn');
         if (!btn) return;
@@ -1256,7 +1299,6 @@
         drawCurrentFrame();
       });
 
-      // Preset Chips
       document.getElementById('speedChips').addEventListener('click', (e) => {
         const chip = e.target.closest('.chip');
         if (!chip) return;
@@ -1279,7 +1321,6 @@
         updateSettings();
       });
 
-      // Export & MediaRecorder Pipeline
       function getSupportedMimeType() {
         const candidates = [
           'video/mp4;codecs=avc1,mp4a.40.2',
@@ -1332,7 +1373,6 @@
         exportBtn.classList.add('recording');
         exportBtn.innerHTML = '<span>⏹ Остановить рендер</span>';
 
-        // Seek strictly to trimStartSec
         sourceVideo.pause();
         sourceVideo.currentTime = trimStartSec;
 
@@ -1342,6 +1382,7 @@
             resolve();
           };
           sourceVideo.addEventListener('seeked', onSeeked);
+          setTimeout(resolve, 350);
         });
 
         drawCurrentFrame();
