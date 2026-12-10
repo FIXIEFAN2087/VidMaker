@@ -16,6 +16,7 @@
       --accent-glow: rgba(0, 229, 255, 0.25);
       --danger: #ff4757;
       --success: #2ed573;
+      --warning: #ffa502;
       --text-main: #f1f2f6;
       --text-muted: #8c8fa6;
       --radius-lg: 16px;
@@ -100,6 +101,100 @@
       gap: 14px;
     }
 
+    /* URL Loader Card */
+    .url-loader-box {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .url-input-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    .url-input-row input[type="url"] {
+      flex: 1;
+      height: 44px;
+      background: var(--bg-tertiary);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-sm);
+      color: var(--text-main);
+      font-size: 0.85rem;
+      padding: 0 12px;
+      outline: none;
+    }
+
+    .url-input-row input[type="url"]:focus {
+      border-color: var(--accent);
+    }
+
+    .btn-load-url {
+      height: 44px;
+      padding: 0 14px;
+      background: var(--accent);
+      color: #050508;
+      border: none;
+      border-radius: var(--radius-sm);
+      font-size: 0.85rem;
+      font-weight: 700;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+
+    .btn-load-url:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .url-options-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .format-pills {
+      display: flex;
+      gap: 6px;
+    }
+
+    .pill-btn {
+      background: var(--bg-tertiary);
+      border: 1px solid var(--border-color);
+      color: var(--text-muted);
+      padding: 5px 10px;
+      border-radius: 99px;
+      font-size: 0.74rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .pill-btn.active {
+      border-color: var(--accent);
+      color: var(--accent);
+      background: rgba(0, 229, 255, 0.12);
+    }
+
+    .url-status {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      line-height: 1.35;
+    }
+
+    .url-status.error {
+      color: var(--danger);
+    }
+
+    .url-status.ok {
+      color: var(--success);
+    }
+
     /* Preview Stage */
     .stage-wrapper {
       position: relative;
@@ -147,20 +242,20 @@
       align-items: center;
       justify-content: center;
       text-align: center;
-      padding: 24px;
-      gap: 12px;
+      padding: 20px;
+      gap: 10px;
     }
 
     .empty-icon {
-      width: 56px;
-      height: 56px;
+      width: 52px;
+      height: 52px;
       border-radius: 50%;
       background: var(--bg-tertiary);
       display: flex;
       align-items: center;
       justify-content: center;
       color: var(--accent);
-      font-size: 26px;
+      font-size: 24px;
       border: 1px solid var(--border-color);
     }
 
@@ -168,17 +263,12 @@
       background: var(--accent);
       color: #050508;
       border: none;
-      padding: 14px 24px;
+      padding: 12px 22px;
       border-radius: var(--radius-md);
-      font-size: 1rem;
+      font-size: 0.95rem;
       font-weight: 700;
       cursor: pointer;
       box-shadow: 0 4px 18px var(--accent-glow);
-      transition: transform 0.1s ease, background 0.15s ease;
-    }
-
-    .btn-primary-large:active {
-      transform: scale(0.97);
     }
 
     .badge-info {
@@ -587,22 +677,43 @@
       <span>PocketCut Studio</span>
     </div>
     <button type="button" class="btn-upload-header" id="headerUploadBtn">
-      <span>📁 Открыть видео</span>
+      <span>📁 С устройства</span>
     </button>
     <input type="file" id="fileInput" class="hidden-input" accept="video/*,.ts,.m2ts" />
   </header>
 
   <main>
+    <!-- URL / Google Drive Loader -->
+    <section class="url-loader-box">
+      <div class="url-input-row">
+        <input
+          type="url"
+          id="videoUrlInput"
+          value="https://drive.google.com/file/d/1I857BeoQ3kq6fNnL2YDq91mINvbUK_25/view?usp=drivesdk"
+          placeholder="Вставьте ссылку на видео или Google Диск..."
+        />
+        <button type="button" class="btn-load-url" id="loadUrlBtn">В редактор</button>
+      </div>
+      <div class="url-options-row">
+        <div class="format-pills" id="streamTypePills">
+          <button type="button" class="pill-btn active" data-type="auto">Авто</button>
+          <button type="button" class="pill-btn" data-type="video">MP4 / WebM</button>
+          <button type="button" class="pill-btn" data-type="ts">.TS поток</button>
+        </div>
+        <span class="url-status" id="urlStatus">Готово к загрузке по ссылке</span>
+      </div>
+    </section>
+
     <!-- Preview Area -->
     <div class="stage-wrapper" id="stageWrapper">
       <div class="badge-info" id="renderBadge">1920×1080 • 1.0x</div>
       <div class="empty-state" id="emptyState">
         <div class="empty-icon">🎬</div>
-        <div style="font-weight: 600; font-size: 1rem;">Загрузите видео для монтажа</div>
-        <div style="font-size: 0.82rem; color: var(--text-muted); max-width: 260px;">
-          MP4, WebM, MOV и .TS • Обрезка ЧЧ:ММ:СС:КК, скорость и рендер от 1p до 4K
+        <div style="font-weight: 600; font-size: 0.98rem;">Нажмите «В редактор» выше или выберите файл</div>
+        <div style="font-size: 0.8rem; color: var(--text-muted); max-width: 280px;">
+          Поддерживает Google Диск, прямые URL, MP4, WebM и .TS потоки
         </div>
-        <button type="button" class="btn-primary-large" id="centerUploadBtn">Выбрать файл</button>
+        <button type="button" class="btn-primary-large" id="centerUploadBtn">Выбрать файл с устройства</button>
       </div>
       <canvas id="previewCanvas"></canvas>
     </div>
@@ -794,6 +905,11 @@
       const fileInput = document.getElementById('fileInput');
       const headerUploadBtn = document.getElementById('headerUploadBtn');
       const centerUploadBtn = document.getElementById('centerUploadBtn');
+      const videoUrlInput = document.getElementById('videoUrlInput');
+      const loadUrlBtn = document.getElementById('loadUrlBtn');
+      const streamTypePills = document.getElementById('streamTypePills');
+      const urlStatus = document.getElementById('urlStatus');
+
       const emptyState = document.getElementById('emptyState');
       const previewCanvas = document.getElementById('previewCanvas');
       const ctx = previewCanvas.getContext('2d', { alpha: false });
@@ -836,6 +952,7 @@
       // Application State
       const FPS = 30;
       let fitMode = 'cover';
+      let forcedStreamType = 'auto'; // 'auto' | 'video' | 'ts'
       let isVideoLoaded = false;
       let isRendering = false;
       let trimStartSec = 0;
@@ -850,6 +967,48 @@
       let audioCtx = null;
       let audioSourceNode = null;
       let audioDestNode = null;
+
+      function setUrlStatus(text, state = '') {
+        urlStatus.textContent = text;
+        urlStatus.className = 'url-status' + (state ? ` ${state}` : '');
+      }
+
+      // Extract Google Drive file ID and build direct download URLs
+      function resolveVideoUrls(rawUrl) {
+        const trimmed = rawUrl.trim();
+        const driveMatch =
+          trimmed.match(/drive\.google\.com\/file\/d\/([a-zA-Z0-9_-]+)/) ||
+          trimmed.match(/drive\.google\.com\/open\?id=([a-zA-Z0-9_-]+)/) ||
+          trimmed.match(/docs\.google\.com\/uc\?id=([a-zA-Z0-9_-]+)/);
+
+        if (driveMatch && driveMatch[1]) {
+          const id = driveMatch[1];
+          const direct = `https://drive.google.com/uc?export=download&confirm=t&id=${id}`;
+          const driveusercontent = `https://drive.usercontent.google.com/download?id=${id}&export=download&confirm=t`;
+          return {
+            isDrive: true,
+            primary: driveusercontent,
+            fallbacks: [
+              direct,
+              `https://corsproxy.io/?${encodeURIComponent(direct)}`,
+              `https://api.allorigins.win/raw?url=${encodeURIComponent(direct)}`
+            ]
+          };
+        }
+
+        return {
+          isDrive: false,
+          primary: trimmed,
+          fallbacks: [`https://corsproxy.io/?${encodeURIComponent(trimmed)}`]
+        };
+      }
+
+      // Detect MPEG-TS magic sync byte (0x47 every 188 bytes) from ArrayBuffer
+      function looksLikeMpegTsBuffer(arrayBuffer) {
+        const bytes = new Uint8Array(arrayBuffer);
+        if (bytes.length < 377) return false;
+        return bytes[0] === 0x47 && bytes[188] === 0x47 && bytes[376] === 0x47;
+      }
 
       function secondsToTimecode(seconds, fps = FPS) {
         if (!Number.isFinite(seconds) || seconds < 0) return '00:00:00:00';
@@ -1096,6 +1255,95 @@
         sourceVideo.load();
       }
 
+      function attachMediaToPlayer(playableUrl, useTs) {
+        if (useTs && window.mpegts && window.mpegts.isSupported()) {
+          mpegtsPlayer = window.mpegts.createPlayer({
+            type: 'mpegts',
+            isLive: false,
+            url: playableUrl
+          }, {
+            enableWorker: false
+          });
+          mpegtsPlayer.attachMediaElement(sourceVideo);
+          mpegtsPlayer.load();
+        } else {
+          sourceVideo.src = playableUrl;
+          sourceVideo.load();
+        }
+      }
+
+      // Load from URL or Google Drive
+      async function loadFromUrl() {
+        const rawUrl = videoUrlInput.value.trim();
+        if (!rawUrl || isRendering) return;
+
+        cleanupMediaSource();
+        isVideoLoaded = false;
+        loadUrlBtn.disabled = true;
+        setUrlStatus('Загрузка видео по ссылке...');
+
+        const resolved = resolveVideoUrls(rawUrl);
+        const candidates = [resolved.primary, ...resolved.fallbacks];
+        const urlLower = rawUrl.toLowerCase();
+
+        // Try fetching into Blob first so Canvas export & TS detection work without CORS taint
+        for (let i = 0; i < candidates.length; i++) {
+          const candidateUrl = candidates[i];
+          try {
+            setUrlStatus(i === 0 ? 'Скачивание потока в буфер...' : `Пробуем зеркало (${i + 1}/${candidates.length})...`);
+            const res = await fetch(candidateUrl);
+            if (!res.ok) continue;
+
+            const contentType = (res.headers.get('content-type') || '').toLowerCase();
+            if (contentType.includes('text/html')) {
+              // Google Drive virus-scan warning or private file HTML page
+              continue;
+            }
+
+            const buffer = await res.arrayBuffer();
+            if (!buffer || buffer.byteLength < 1024) continue;
+
+            const isTs =
+              forcedStreamType === 'ts' ||
+              (forcedStreamType === 'auto' &&
+                (urlLower.includes('.ts') ||
+                  urlLower.includes('.m2ts') ||
+                  contentType.includes('mp2t') ||
+                  looksLikeMpegTsBuffer(buffer)));
+
+            const blob = new Blob([buffer], { type: isTs ? 'video/mp2t' : contentType || 'video/mp4' });
+            currentObjectURL = URL.createObjectURL(blob);
+
+            attachMediaToPlayer(currentObjectURL, isTs);
+            setUrlStatus(`Загружено (${(buffer.byteLength / (1024 * 1024)).toFixed(2)} МБ${isTs ? ', MPEG-TS' : ''})`, 'ok');
+            loadUrlBtn.disabled = false;
+            return;
+          } catch (err) {
+            // Continue to next fallback
+          }
+        }
+
+        // Direct <video> / mpegts stream fallback if CORS blocks fetch()
+        const useTsDirect =
+          forcedStreamType === 'ts' ||
+          (forcedStreamType === 'auto' && (urlLower.includes('.ts') || urlLower.includes('.m2ts')));
+
+        attachMediaToPlayer(resolved.primary, useTsDirect);
+        setUrlStatus('Подключено напрямую (если не играет — проверьте доступ по ссылке на Google Диске)', 'ok');
+        loadUrlBtn.disabled = false;
+      }
+
+      loadUrlBtn.addEventListener('click', loadFromUrl);
+
+      streamTypePills.addEventListener('click', (e) => {
+        const pill = e.target.closest('.pill-btn');
+        if (!pill) return;
+        forcedStreamType = pill.dataset.type;
+        streamTypePills.querySelectorAll('.pill-btn').forEach((el) => el.classList.remove('active'));
+        pill.classList.add('active');
+      });
+
+      // Local File Loading
       function isTransportStreamFile(file) {
         const name = (file.name || '').toLowerCase();
         return name.endsWith('.ts') || name.endsWith('.m2ts') || file.type === 'video/mp2t';
@@ -1119,20 +1367,12 @@
         const objectUrl = URL.createObjectURL(file);
         currentObjectURL = objectUrl;
 
-        if (isTransportStreamFile(file) && window.mpegts && window.mpegts.isSupported()) {
-          mpegtsPlayer = window.mpegts.createPlayer({
-            type: 'mpegts',
-            isLive: false,
-            url: objectUrl
-          }, {
-            enableWorker: false
-          });
-          mpegtsPlayer.attachMediaElement(sourceVideo);
-          mpegtsPlayer.load();
-        } else {
-          sourceVideo.src = objectUrl;
-          sourceVideo.load();
-        }
+        const useTs =
+          forcedStreamType === 'ts' ||
+          (forcedStreamType === 'auto' && isTransportStreamFile(file));
+
+        attachMediaToPlayer(objectUrl, useTs);
+        setUrlStatus(`Локальный файл: ${file.name}`, 'ok');
       });
 
       function onMediaReady() {
@@ -1171,6 +1411,12 @@
       sourceVideo.addEventListener('loadeddata', () => {
         if (!isVideoLoaded) onMediaReady();
         drawCurrentFrame();
+      });
+
+      sourceVideo.addEventListener('error', () => {
+        if (!isVideoLoaded) {
+          setUrlStatus('Не удалось открыть видео. Убедитесь, что в Google Диске включен доступ «Все, у кого есть ссылка».', 'error');
+        }
       });
 
       sourceVideo.addEventListener('seeked', () => {
@@ -1339,6 +1585,7 @@
 
       function setControlsLocked(locked) {
         headerUploadBtn.disabled = locked;
+        loadUrlBtn.disabled = locked;
         playPauseBtn.disabled = locked;
         seekSlider.disabled = locked;
         stepBackBtn.disabled = locked;
