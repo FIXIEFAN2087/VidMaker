@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="ru">
 <head>
@@ -204,6 +203,12 @@
       border-radius: var(--radius-md);
       padding: 10px 14px;
       display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .player-top-row {
+      display: flex;
       align-items: center;
       gap: 12px;
     }
@@ -236,6 +241,24 @@
       gap: 6px;
     }
 
+    .slider-wrap {
+      position: relative;
+      width: 100%;
+      height: 18px;
+      display: flex;
+      align-items: center;
+    }
+
+    .trim-track-highlight {
+      position: absolute;
+      height: 6px;
+      background: rgba(0, 229, 255, 0.38);
+      border-radius: 4px;
+      pointer-events: none;
+      left: 0%;
+      width: 100%;
+    }
+
     input[type="range"] {
       -webkit-appearance: none;
       width: 100%;
@@ -243,6 +266,8 @@
       background: var(--bg-tertiary);
       border-radius: 4px;
       outline: none;
+      position: relative;
+      z-index: 2;
     }
 
     input[type="range"]::-webkit-slider-thumb {
@@ -258,9 +283,36 @@
     .time-row {
       display: flex;
       justify-content: space-between;
-      font-size: 0.75rem;
+      font-size: 0.74rem;
       color: var(--text-muted);
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    .frame-step-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .btn-step {
+      height: 36px;
+      background: var(--bg-tertiary);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-sm);
+      color: var(--text-main);
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-step:active:not(:disabled) {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .btn-step:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
     }
 
     /* Control Cards */
@@ -291,13 +343,19 @@
     .card-hint {
       font-size: 0.78rem;
       color: var(--accent);
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
     }
 
     .input-row {
       display: grid;
       grid-template-columns: 1fr auto 1fr;
       align-items: center;
+      gap: 10px;
+    }
+
+    .trim-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
       gap: 10px;
     }
 
@@ -312,23 +370,56 @@
       color: var(--text-muted);
     }
 
-    input[type="number"] {
+    input[type="number"],
+    input[type="text"] {
       width: 100%;
-      height: 48px;
+      height: 46px;
       background: var(--bg-tertiary);
       border: 1px solid var(--border-color);
       border-radius: var(--radius-sm);
       color: var(--text-main);
-      font-size: 1rem;
+      font-size: 0.96rem;
       font-weight: 600;
-      padding: 0 12px;
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      padding: 0 10px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
       outline: none;
       transition: border-color 0.15s ease;
     }
 
-    input[type="number"]:focus {
+    input[type="text"].tc-input {
+      text-align: center;
+      letter-spacing: 0.5px;
+    }
+
+    input[type="number"]:focus,
+    input[type="text"]:focus {
       border-color: var(--accent);
+    }
+
+    .btn-grab-frame {
+      height: 42px;
+      background: rgba(0, 229, 255, 0.12);
+      border: 1px solid rgba(0, 229, 255, 0.4);
+      border-radius: var(--radius-sm);
+      color: var(--accent);
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      transition: transform 0.1s ease, background 0.15s ease;
+    }
+
+    .btn-grab-frame:active:not(:disabled) {
+      transform: scale(0.97);
+      background: rgba(0, 229, 255, 0.24);
+    }
+
+    .btn-grab-frame:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
     }
 
     .divider-x {
@@ -508,7 +599,7 @@
         <div class="empty-icon">🎬</div>
         <div style="font-weight: 600; font-size: 1rem;">Загрузите видео для монтажа</div>
         <div style="font-size: 0.82rem; color: var(--text-muted); max-width: 260px;">
-          Поддерживается сверхточная скорость, любые пропорции и рендер от 1p до 4K
+          Покадровая обрезка ЧЧ:ММ:СС:КК, сверхточная скорость и рендер от 1p до 4K
         </div>
         <button type="button" class="btn-primary-large" id="centerUploadBtn">Выбрать файл</button>
       </div>
@@ -517,15 +608,68 @@
 
     <!-- Player Transport Controls -->
     <div class="player-controls">
-      <button type="button" class="btn-play" id="playPauseBtn" disabled aria-label="Воспроизвести или пауза">▶</button>
-      <div class="timeline-box">
-        <input type="range" id="seekSlider" min="0" max="100" step="0.01" value="0" disabled />
-        <div class="time-row">
-          <span id="currentTimeLabel">00:00.0</span>
-          <span id="outputDurationLabel">Итог: 00:00.0</span>
+      <div class="player-top-row">
+        <button type="button" class="btn-play" id="playPauseBtn" disabled aria-label="Воспроизвести или пауза">▶</button>
+        <div class="timeline-box">
+          <div class="slider-wrap">
+            <div class="trim-track-highlight" id="trimHighlight"></div>
+            <input type="range" id="seekSlider" min="0" max="100" step="0.001" value="0" disabled />
+          </div>
+          <div class="time-row">
+            <span id="currentTimecodeLabel">00:00:00:00</span>
+            <span id="outputDurationLabel">Итог: 00:00.0</span>
+          </div>
         </div>
       </div>
+      <div class="frame-step-row">
+        <button type="button" class="btn-step" id="stepBackBtn" disabled>◀ Кадр назад (-1к)</button>
+        <button type="button" class="btn-step" id="stepForwardBtn" disabled>Кадр вперёд (+1к) ▶</button>
+      </div>
     </div>
+
+    <!-- Trim / Cut Settings (HH:MM:SS:FF) -->
+    <section class="card">
+      <div class="card-header">
+        <span class="card-title">Обрезка (ЧЧ:ММ:СС:КК)</span>
+        <span class="card-hint" id="trimSummary">30 FPS</span>
+      </div>
+      <div class="trim-grid">
+        <div class="field-group">
+          <label class="field-label" for="trimStartInput">Начало (In)</label>
+          <input
+            type="text"
+            id="trimStartInput"
+            class="tc-input"
+            value="00:00:00:00"
+            placeholder="00:00:00:00"
+            disabled
+          />
+          <button type="button" class="btn-grab-frame" id="grabStartBtn" disabled>
+            <span>📍 Показать кадр (Начало)</span>
+          </button>
+        </div>
+
+        <div class="field-group">
+          <label class="field-label" for="trimEndInput">Конец (Out)</label>
+          <input
+            type="text"
+            id="trimEndInput"
+            class="tc-input"
+            value="00:00:00:00"
+            placeholder="00:00:00:00"
+            disabled
+          />
+          <button type="button" class="btn-grab-frame" id="grabEndBtn" disabled>
+            <span>📍 Показать кадр (Конец)</span>
+          </button>
+        </div>
+      </div>
+      <div class="chips">
+        <button type="button" class="chip" id="resetTrimBtn">Сбросить обрезку (Всё видео)</button>
+        <button type="button" class="chip" id="jumpToStartBtn">Перейти в начало</button>
+        <button type="button" class="chip" id="jumpToEndBtn">Перейти в конец</button>
+      </div>
+    </section>
 
     <!-- Speed Settings -->
     <section class="card">
@@ -657,8 +801,20 @@
 
       const playPauseBtn = document.getElementById('playPauseBtn');
       const seekSlider = document.getElementById('seekSlider');
-      const currentTimeLabel = document.getElementById('currentTimeLabel');
+      const trimHighlight = document.getElementById('trimHighlight');
+      const currentTimecodeLabel = document.getElementById('currentTimecodeLabel');
       const outputDurationLabel = document.getElementById('outputDurationLabel');
+      const stepBackBtn = document.getElementById('stepBackBtn');
+      const stepForwardBtn = document.getElementById('stepForwardBtn');
+
+      const trimStartInput = document.getElementById('trimStartInput');
+      const trimEndInput = document.getElementById('trimEndInput');
+      const grabStartBtn = document.getElementById('grabStartBtn');
+      const grabEndBtn = document.getElementById('grabEndBtn');
+      const trimSummary = document.getElementById('trimSummary');
+      const resetTrimBtn = document.getElementById('resetTrimBtn');
+      const jumpToStartBtn = document.getElementById('jumpToStartBtn');
+      const jumpToEndBtn = document.getElementById('jumpToEndBtn');
 
       const speedInput = document.getElementById('speedInput');
       const speedSummary = document.getElementById('speedSummary');
@@ -677,24 +833,63 @@
       const downloadLink = document.getElementById('downloadLink');
 
       // Application State
+      const FPS = 30;
       let fitMode = 'cover'; // 'cover' | 'stretch'
       let isVideoLoaded = false;
       let isRendering = false;
+      let trimStartSec = 0;
+      let trimEndSec = 0;
       let currentObjectURL = null;
       let downloadObjectURL = null;
       let mediaRecorder = null;
       let recordedChunks = [];
 
-      // Web Audio API nodes for clean audio capture during export
+      // Web Audio API nodes
       let audioCtx = null;
       let audioSourceNode = null;
       let audioDestNode = null;
 
-      // Safe Input Parsers (Validation against empty, 0, negative, or NaN)
+      // Timecode Helpers: HH:MM:SS:FF
+      function secondsToTimecode(seconds, fps = FPS) {
+        if (!Number.isFinite(seconds) || seconds < 0) return '00:00:00:00';
+        const totalFrames = Math.round(seconds * fps);
+        const ff = totalFrames % fps;
+        const totalSeconds = Math.floor(totalFrames / fps);
+        const ss = totalSeconds % 60;
+        const totalMinutes = Math.floor(totalSeconds / 60);
+        const mm = totalMinutes % 60;
+        const hh = Math.floor(totalMinutes / 60);
+
+        return [
+          String(hh).padStart(2, '0'),
+          String(mm).padStart(2, '0'),
+          String(ss).padStart(2, '0'),
+          String(ff).padStart(2, '0')
+        ].join(':');
+      }
+
+      function timecodeToSeconds(tcString, fps = FPS) {
+        if (!tcString || typeof tcString !== 'string') return NaN;
+        const parts = tcString.trim().split(':').map((p) => parseInt(p, 10));
+        if (parts.length !== 4 || parts.some((n) => !Number.isFinite(n) || n < 0)) {
+          return NaN;
+        }
+        const [hh, mm, ss, ff] = parts;
+        return hh * 3600 + mm * 60 + ss + ff / fps;
+      }
+
+      function formatDurationShort(seconds) {
+        if (!Number.isFinite(seconds) || seconds < 0) return '00:00.0';
+        const mins = Math.floor(seconds / 60);
+        const secs = Math.floor(seconds % 60);
+        const tenths = Math.floor((seconds % 1) * 10);
+        return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}.${tenths}`;
+      }
+
+      // Safe Input Parsers
       function getSafeSpeed() {
         const raw = parseFloat(String(speedInput.value).replace(',', '.'));
         if (!Number.isFinite(raw) || raw <= 0) return 1;
-        // HTMLMediaElement playbackRate safe browser bounds (0.0625 to 16 typically, or wider in Chromium)
         return Math.min(Math.max(raw, 0.05), 16);
       }
 
@@ -710,7 +905,7 @@
       function getSafeQuality() {
         const q = parseInt(qualityInput.value, 10);
         if (!Number.isFinite(q) || q < 1) return 1;
-        return Math.min(q, 4320); // Cap at 8K height for memory safety
+        return Math.min(q, 4320);
       }
 
       function computeRenderDimensions() {
@@ -721,15 +916,32 @@
         return { width: targetW, height: targetH, aspect };
       }
 
-      function formatTime(seconds) {
-        if (!Number.isFinite(seconds) || seconds < 0) return '00:00.0';
-        const mins = Math.floor(seconds / 60);
-        const secs = Math.floor(seconds % 60);
-        const tenths = Math.floor((seconds % 1) * 10);
-        return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}.${tenths}`;
+      function syncTrimUI() {
+        if (!isVideoLoaded || !Number.isFinite(sourceVideo.duration) || sourceVideo.duration <= 0) {
+          trimHighlight.style.left = '0%';
+          trimHighlight.style.width = '100%';
+          return;
+        }
+
+        const dur = sourceVideo.duration;
+        trimStartSec = Math.max(0, Math.min(trimStartSec, dur));
+        trimEndSec = Math.max(trimStartSec + 1 / FPS, Math.min(trimEndSec, dur));
+        if (trimEndSec > dur) trimEndSec = dur;
+        if (trimStartSec >= trimEndSec) trimStartSec = Math.max(0, trimEndSec - 1 / FPS);
+
+        trimStartInput.value = secondsToTimecode(trimStartSec);
+        trimEndInput.value = secondsToTimecode(trimEndSec);
+
+        const leftPct = (trimStartSec / dur) * 100;
+        const widthPct = Math.max(0.5, ((trimEndSec - trimStartSec) / dur) * 100);
+        trimHighlight.style.left = `${leftPct}%`;
+        trimHighlight.style.width = `${widthPct}%`;
+
+        const clipLen = Math.max(0, trimEndSec - trimStartSec);
+        trimSummary.textContent = `Отрезок: ${secondsToTimecode(clipLen)}`;
+        updateTimeUI();
       }
 
-      // Sync Canvas Resolution, Smoothing, Speed & UI Labels
       function updateSettings() {
         const { width, height, aspect } = computeRenderDimensions();
         const speed = getSafeSpeed();
@@ -740,24 +952,20 @@
           previewCanvas.height = height;
         }
 
-        // Disable smoothing for low resolutions (1p - 144p)
         ctx.imageSmoothingEnabled = !lowResPixelated;
         if (!lowResPixelated) {
           ctx.imageSmoothingQuality = 'high';
         }
         previewCanvas.classList.toggle('pixelated', lowResPixelated);
 
-        // Apply playbackRate to video element (affects both video & audio pitch/tempo)
         if (isVideoLoaded) {
           try {
             sourceVideo.playbackRate = speed;
           } catch (e) {
-            // Fallback clamp if browser rejects extreme playbackRate
             sourceVideo.playbackRate = Math.min(Math.max(speed, 0.0625), 16);
           }
         }
 
-        // Update UI readouts
         speedSummary.textContent = `${speedInput.value && parseFloat(speedInput.value) > 0 ? speedInput.value : '1'}×`;
         aspectSummary.textContent = `${aspect.w} × ${aspect.h}`;
         resolutionSummary.textContent = `${width} × ${height} px${lowResPixelated ? ' (Pixel-art)' : ''}`;
@@ -769,22 +977,22 @@
 
       function updateTimeUI() {
         if (!isVideoLoaded || !Number.isFinite(sourceVideo.duration)) {
-          currentTimeLabel.textContent = '00:00.0';
+          currentTimecodeLabel.textContent = '00:00:00:00';
           outputDurationLabel.textContent = 'Итог: 00:00.0';
           return;
         }
         const speed = getSafeSpeed();
-        const current = sourceVideo.currentTime / speed;
-        const total = sourceVideo.duration / speed;
+        const trimmedSpan = Math.max(0, trimEndSec - trimStartSec);
+        const totalOutput = trimmedSpan / speed;
 
-        currentTimeLabel.textContent = formatTime(current);
-        outputDurationLabel.textContent = `Итог: ${formatTime(total)}`;
+        currentTimecodeLabel.textContent = secondsToTimecode(sourceVideo.currentTime);
+        outputDurationLabel.textContent = `Итог: ${formatDurationShort(totalOutput)}`;
+
         if (!seekSlider.matches(':active')) {
           seekSlider.value = String((sourceVideo.currentTime / sourceVideo.duration) * 100 || 0);
         }
       }
 
-      // Render a single frame onto Canvas with Cover or Stretch logic
       function drawCurrentFrame() {
         if (!isVideoLoaded || sourceVideo.readyState < 2) return;
 
@@ -801,21 +1009,17 @@
         ctx.fillRect(0, 0, cw, ch);
 
         if (fitMode === 'stretch') {
-          // Force stretch to exact canvas dimensions
           ctx.drawImage(sourceVideo, 0, 0, vw, vh, 0, 0, cw, ch);
         } else {
-          // Cover / Crop mode: fill frame completely without black bars
           const canvasRatio = cw / ch;
           const videoRatio = vw / vh;
 
           let sx = 0, sy = 0, sWidth = vw, sHeight = vh;
 
           if (videoRatio > canvasRatio) {
-            // Video is wider than target frame -> crop left & right
             sWidth = vh * canvasRatio;
             sx = (vw - sWidth) / 2;
           } else if (videoRatio < canvasRatio) {
-            // Video is taller than target frame -> crop top & bottom
             sHeight = vw / canvasRatio;
             sy = (vh - sHeight) / 2;
           }
@@ -824,14 +1028,26 @@
         }
       }
 
-      // Main animation loop for smooth preview and active rendering
+      // Main animation & boundary enforcement loop
       function renderLoop() {
         if (isVideoLoaded) {
+          // Stop playback or export accurately at trimEndSec
+          if (!sourceVideo.paused && sourceVideo.currentTime >= trimEndSec) {
+            if (isRendering) {
+              finishExport();
+            } else {
+              sourceVideo.pause();
+              sourceVideo.currentTime = trimEndSec;
+            }
+          }
+
           drawCurrentFrame();
           updateTimeUI();
 
-          if (isRendering && sourceVideo.duration > 0) {
-            const pct = Math.min(100, Math.max(0, (sourceVideo.currentTime / sourceVideo.duration) * 100));
+          if (isRendering) {
+            const clipDuration = Math.max(0.001, trimEndSec - trimStartSec);
+            const elapsedInClip = Math.max(0, sourceVideo.currentTime - trimStartSec);
+            const pct = Math.min(100, Math.max(0, (elapsedInClip / clipDuration) * 100));
             progressFill.style.width = `${pct.toFixed(1)}%`;
             progressPercent.textContent = `${Math.round(pct)}%`;
           }
@@ -840,7 +1056,7 @@
       }
       requestAnimationFrame(renderLoop);
 
-      // Initialize Web Audio routing once per user gesture
+      // Web Audio setup
       function ensureAudioRouting() {
         if (audioCtx) {
           if (audioCtx.state === 'suspended') audioCtx.resume();
@@ -853,7 +1069,6 @@
         audioSourceNode = audioCtx.createMediaElementSource(sourceVideo);
         audioDestNode = audioCtx.createMediaStreamDestination();
 
-        // Connect to both speakers (for preview) and stream destination (for recording)
         audioSourceNode.connect(audioCtx.destination);
         audioSourceNode.connect(audioDestNode);
       }
@@ -886,16 +1101,25 @@
 
         playPauseBtn.disabled = false;
         seekSlider.disabled = false;
+        stepBackBtn.disabled = false;
+        stepForwardBtn.disabled = false;
+        trimStartInput.disabled = false;
+        trimEndInput.disabled = false;
+        grabStartBtn.disabled = false;
+        grabEndBtn.disabled = false;
         exportBtn.disabled = false;
         downloadLink.style.display = 'none';
 
-        // Match default aspect ratio to uploaded video on first load
         if (sourceVideo.videoWidth && sourceVideo.videoHeight) {
           aspectWidthInput.value = sourceVideo.videoWidth;
           aspectHeightInput.value = sourceVideo.videoHeight;
         }
 
+        trimStartSec = 0;
+        trimEndSec = sourceVideo.duration;
         sourceVideo.currentTime = 0;
+
+        syncTrimUI();
         updateSettings();
       });
 
@@ -924,7 +1148,9 @@
         if (!isVideoLoaded || isRendering) return;
         ensureAudioRouting();
         if (sourceVideo.paused || sourceVideo.ended) {
-          if (sourceVideo.ended) sourceVideo.currentTime = 0;
+          if (sourceVideo.currentTime < trimStartSec || sourceVideo.currentTime >= trimEndSec - 0.02) {
+            sourceVideo.currentTime = trimStartSec;
+          }
           updateSettings();
           sourceVideo.play();
         } else {
@@ -939,11 +1165,79 @@
         updateTimeUI();
       });
 
+      // Frame-by-frame step buttons
+      stepBackBtn.addEventListener('click', () => {
+        if (!isVideoLoaded || isRendering) return;
+        sourceVideo.pause();
+        sourceVideo.currentTime = Math.max(0, sourceVideo.currentTime - 1 / FPS);
+      });
+
+      stepForwardBtn.addEventListener('click', () => {
+        if (!isVideoLoaded || isRendering) return;
+        sourceVideo.pause();
+        sourceVideo.currentTime = Math.min(sourceVideo.duration, sourceVideo.currentTime + 1 / FPS);
+      });
+
+      // Trim Timecode Input Parsing & Grab Current Frame Buttons
+      trimStartInput.addEventListener('change', () => {
+        if (!isVideoLoaded) return;
+        const parsed = timecodeToSeconds(trimStartInput.value);
+        if (Number.isFinite(parsed)) {
+          trimStartSec = Math.max(0, Math.min(parsed, trimEndSec - 1 / FPS));
+          sourceVideo.currentTime = trimStartSec;
+        }
+        syncTrimUI();
+      });
+
+      trimEndInput.addEventListener('change', () => {
+        if (!isVideoLoaded) return;
+        const parsed = timecodeToSeconds(trimEndInput.value);
+        if (Number.isFinite(parsed)) {
+          trimEndSec = Math.min(sourceVideo.duration, Math.max(parsed, trimStartSec + 1 / FPS));
+          sourceVideo.currentTime = trimEndSec;
+        }
+        syncTrimUI();
+      });
+
+      // Button 1: Capture current frame as Start Timecode
+      grabStartBtn.addEventListener('click', () => {
+        if (!isVideoLoaded || isRendering) return;
+        trimStartSec = Math.min(sourceVideo.currentTime, trimEndSec - 1 / FPS);
+        trimStartSec = Math.max(0, trimStartSec);
+        syncTrimUI();
+      });
+
+      // Button 2: Capture current frame as End Timecode
+      grabEndBtn.addEventListener('click', () => {
+        if (!isVideoLoaded || isRendering) return;
+        trimEndSec = Math.max(sourceVideo.currentTime, trimStartSec + 1 / FPS);
+        trimEndSec = Math.min(sourceVideo.duration, trimEndSec);
+        syncTrimUI();
+      });
+
+      resetTrimBtn.addEventListener('click', () => {
+        if (!isVideoLoaded || isRendering) return;
+        trimStartSec = 0;
+        trimEndSec = sourceVideo.duration;
+        syncTrimUI();
+      });
+
+      jumpToStartBtn.addEventListener('click', () => {
+        if (!isVideoLoaded || isRendering) return;
+        sourceVideo.pause();
+        sourceVideo.currentTime = trimStartSec;
+      });
+
+      jumpToEndBtn.addEventListener('click', () => {
+        if (!isVideoLoaded || isRendering) return;
+        sourceVideo.pause();
+        sourceVideo.currentTime = trimEndSec;
+      });
+
       // Parameter Input Listeners
       [speedInput, aspectWidthInput, aspectHeightInput, qualityInput].forEach((input) => {
         input.addEventListener('input', updateSettings);
         input.addEventListener('blur', () => {
-          // Normalize invalid inputs on blur so fields stay clean
           if (!speedInput.value || parseFloat(speedInput.value) <= 0) speedInput.value = '1';
           if (!aspectWidthInput.value || parseFloat(aspectWidthInput.value) <= 0) aspectWidthInput.value = '16';
           if (!aspectHeightInput.value || parseFloat(aspectHeightInput.value) <= 0) aspectHeightInput.value = '9';
@@ -1006,6 +1300,12 @@
         headerUploadBtn.disabled = locked;
         playPauseBtn.disabled = locked;
         seekSlider.disabled = locked;
+        stepBackBtn.disabled = locked;
+        stepForwardBtn.disabled = locked;
+        trimStartInput.disabled = locked;
+        trimEndInput.disabled = locked;
+        grabStartBtn.disabled = locked;
+        grabEndBtn.disabled = locked;
         speedInput.disabled = locked;
         aspectWidthInput.disabled = locked;
         aspectHeightInput.disabled = locked;
@@ -1016,6 +1316,7 @@
         if (!isVideoLoaded || isRendering) return;
 
         ensureAudioRouting();
+        syncTrimUI();
         updateSettings();
 
         isRendering = true;
@@ -1026,14 +1327,14 @@
         progressContainer.style.display = 'flex';
         progressFill.style.width = '0%';
         progressPercent.textContent = '0%';
-        progressStatus.textContent = 'Подготовка потока...';
+        progressStatus.textContent = 'Подготовка отрезка...';
 
         exportBtn.classList.add('recording');
         exportBtn.innerHTML = '<span>⏹ Остановить рендер</span>';
 
-        // Reset video to start
+        // Seek strictly to trimStartSec
         sourceVideo.pause();
-        sourceVideo.currentTime = 0;
+        sourceVideo.currentTime = trimStartSec;
 
         await new Promise((resolve) => {
           const onSeeked = () => {
@@ -1045,8 +1346,7 @@
 
         drawCurrentFrame();
 
-        // Capture Canvas Video Stream (30 FPS) + Speed-Adjusted Audio Stream
-        const canvasStream = previewCanvas.captureStream(30);
+        const canvasStream = previewCanvas.captureStream(FPS);
         const combinedTracks = [...canvasStream.getVideoTracks()];
 
         if (audioDestNode && audioDestNode.stream) {
@@ -1059,7 +1359,6 @@
         const combinedStream = new MediaStream(combinedTracks);
         const mimeType = getSupportedMimeType();
 
-        // Scale bitrate adaptively based on pixel count (high for HD, compact for 1p-144p)
         const pixelCount = previewCanvas.width * previewCanvas.height;
         const videoBitsPerSecond = Math.max(150_000, Math.min(8_000_000, pixelCount * 4));
 
@@ -1105,7 +1404,7 @@
           exportBtn.innerHTML = '<span>⚡ Рендер и экспорт видео</span>';
         };
 
-        progressStatus.textContent = 'Идет запись кадра и звука...';
+        progressStatus.textContent = 'Идет запись выбранного фрагмента...';
         mediaRecorder.start(100);
         updateSettings();
         sourceVideo.play();
