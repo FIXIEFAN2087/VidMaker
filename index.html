@@ -12,11 +12,9 @@
       --bg-tertiary: #1f1f29;
       --border-color: #2c2c3a;
       --accent: #00e5ff;
-      --accent-hover: #00b8d4;
       --accent-glow: rgba(0, 229, 255, 0.25);
       --danger: #ff4757;
       --success: #2ed573;
-      --warning: #ffa502;
       --text-main: #f1f2f6;
       --text-muted: #8c8fa6;
       --radius-lg: 16px;
@@ -41,7 +39,6 @@
       overflow-x: hidden;
     }
 
-    /* Header */
     header {
       display: flex;
       align-items: center;
@@ -60,7 +57,6 @@
       gap: 8px;
       font-weight: 700;
       font-size: 1.05rem;
-      letter-spacing: 0.3px;
     }
 
     .brand-dot {
@@ -80,16 +76,8 @@
       font-size: 0.85rem;
       font-weight: 600;
       cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
     }
 
-    .btn-upload-header:active {
-      transform: scale(0.97);
-    }
-
-    /* Main Layout */
     main {
       flex: 1;
       display: flex;
@@ -101,7 +89,6 @@
       gap: 14px;
     }
 
-    /* URL Loader Card */
     .url-loader-box {
       background: var(--bg-secondary);
       border: 1px solid var(--border-color);
@@ -187,15 +174,9 @@
       line-height: 1.35;
     }
 
-    .url-status.error {
-      color: var(--danger);
-    }
+    .url-status.error { color: var(--danger); }
+    .url-status.ok { color: var(--success); }
 
-    .url-status.ok {
-      color: var(--success);
-    }
-
-    /* Preview Stage */
     .stage-wrapper {
       position: relative;
       width: 100%;
@@ -287,7 +268,6 @@
       display: none;
     }
 
-    /* Playback Bar */
     .player-controls {
       background: var(--bg-secondary);
       border: 1px solid var(--border-color);
@@ -396,17 +376,11 @@
       cursor: pointer;
     }
 
-    .btn-step:active:not(:disabled) {
-      border-color: var(--accent);
-      color: var(--accent);
-    }
-
     .btn-step:disabled {
       opacity: 0.35;
       cursor: not-allowed;
     }
 
-    /* Control Cards */
     .card {
       background: var(--bg-secondary);
       border: 1px solid var(--border-color);
@@ -474,7 +448,6 @@
       padding: 0 10px;
       font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
       outline: none;
-      transition: border-color 0.15s ease;
     }
 
     input[type="text"].tc-input {
@@ -500,12 +473,6 @@
       align-items: center;
       justify-content: center;
       gap: 5px;
-      transition: transform 0.1s ease, background 0.15s ease;
-    }
-
-    .btn-grab-frame:active:not(:disabled) {
-      transform: scale(0.97);
-      background: rgba(0, 229, 255, 0.24);
     }
 
     .btn-grab-frame:disabled {
@@ -520,7 +487,6 @@
       user-select: none;
     }
 
-    /* Segmented Control for Fit Mode */
     .segmented {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -540,7 +506,6 @@
       font-size: 0.88rem;
       font-weight: 600;
       cursor: pointer;
-      transition: all 0.15s ease;
     }
 
     .seg-btn.active {
@@ -549,7 +514,6 @@
       box-shadow: 0 2px 10px var(--accent-glow);
     }
 
-    /* Quick Presets Chips */
     .chips {
       display: flex;
       gap: 8px;
@@ -557,9 +521,7 @@
       padding-bottom: 2px;
       scrollbar-width: none;
     }
-    .chips::-webkit-scrollbar {
-      display: none;
-    }
+    .chips::-webkit-scrollbar { display: none; }
 
     .chip {
       background: var(--bg-tertiary);
@@ -573,12 +535,6 @@
       cursor: pointer;
     }
 
-    .chip:active {
-      border-color: var(--accent);
-      color: var(--accent);
-    }
-
-    /* Export Section */
     .export-card {
       background: var(--bg-secondary);
       border: 1px solid var(--border-color);
@@ -599,7 +555,6 @@
       color: #050508;
       font-size: 1.02rem;
       font-weight: 800;
-      letter-spacing: 0.3px;
       cursor: pointer;
       display: flex;
       align-items: center;
@@ -617,7 +572,6 @@
     .btn-export.recording {
       background: var(--danger);
       color: #fff;
-      box-shadow: 0 6px 20px rgba(255, 71, 87, 0.35);
     }
 
     .progress-container {
@@ -661,12 +615,9 @@
       align-items: center;
       justify-content: center;
       gap: 8px;
-      box-shadow: 0 6px 20px rgba(46, 213, 115, 0.3);
     }
 
-    .hidden-input {
-      display: none;
-    }
+    .hidden-input { display: none; }
   </style>
 </head>
 <body>
@@ -683,7 +634,6 @@
   </header>
 
   <main>
-    <!-- URL / Google Drive Loader -->
     <section class="url-loader-box">
       <div class="url-input-row">
         <input
@@ -704,7 +654,6 @@
       </div>
     </section>
 
-    <!-- Preview Area -->
     <div class="stage-wrapper" id="stageWrapper">
       <div class="badge-info" id="renderBadge">1920×1080 • 1.0x</div>
       <div class="empty-state" id="emptyState">
@@ -718,7 +667,6 @@
       <canvas id="previewCanvas"></canvas>
     </div>
 
-    <!-- Player Transport Controls -->
     <div class="player-controls">
       <div class="player-top-row">
         <button type="button" class="btn-play" id="playPauseBtn" disabled aria-label="Воспроизвести или пауза">▶</button>
@@ -739,7 +687,6 @@
       </div>
     </div>
 
-    <!-- Trim / Cut Settings (HH:MM:SS:FF) -->
     <section class="card">
       <div class="card-header">
         <span class="card-title">Обрезка (ЧЧ:ММ:СС:КК)</span>
@@ -748,14 +695,7 @@
       <div class="trim-grid">
         <div class="field-group">
           <label class="field-label" for="trimStartInput">Начало (In)</label>
-          <input
-            type="text"
-            id="trimStartInput"
-            class="tc-input"
-            value="00:00:00:00"
-            placeholder="00:00:00:00"
-            disabled
-          />
+          <input type="text" id="trimStartInput" class="tc-input" value="00:00:00:00" disabled />
           <button type="button" class="btn-grab-frame" id="grabStartBtn" disabled>
             <span>📍 Показать кадр (Начало)</span>
           </button>
@@ -763,14 +703,7 @@
 
         <div class="field-group">
           <label class="field-label" for="trimEndInput">Конец (Out)</label>
-          <input
-            type="text"
-            id="trimEndInput"
-            class="tc-input"
-            value="00:00:00:00"
-            placeholder="00:00:00:00"
-            disabled
-          />
+          <input type="text" id="trimEndInput" class="tc-input" value="00:00:00:00" disabled />
           <button type="button" class="btn-grab-frame" id="grabEndBtn" disabled>
             <span>📍 Показать кадр (Конец)</span>
           </button>
@@ -783,34 +716,33 @@
       </div>
     </section>
 
-    <!-- Speed Settings -->
     <section class="card">
       <div class="card-header">
         <span class="card-title">Скорость воспроизведения</span>
-        <span class="card-hint" id="speedSummary">1.00×</span>
+        <span class="card-hint" id="speedSummary">1×</span>
       </div>
       <div class="field-group">
         <input
           type="number"
           id="speedInput"
           step="any"
-          min="0.0001"
+          min="0.000001"
           value="1"
-          placeholder="Например: 1.00000000001"
+          placeholder="Например: 1.00000000001, 15, 30"
           inputmode="decimal"
         />
       </div>
       <div class="chips" id="speedChips">
         <button type="button" class="chip" data-speed="0.25">0.25×</button>
-        <button type="button" class="chip" data-speed="0.5">0.5×</button>
         <button type="button" class="chip" data-speed="1">1×</button>
         <button type="button" class="chip" data-speed="1.00000000001">1.00000000001×</button>
-        <button type="button" class="chip" data-speed="2">2×</button>
-        <button type="button" class="chip" data-speed="4">4×</button>
+        <button type="button" class="chip" data-speed="5">5×</button>
+        <button type="button" class="chip" data-speed="12">12×</button>
+        <button type="button" class="chip" data-speed="25">25×</button>
+        <button type="button" class="chip" data-speed="60">60×</button>
       </div>
     </section>
 
-    <!-- Aspect Ratio / Frame Format -->
     <section class="card">
       <div class="card-header">
         <span class="card-title">Формат кадра (Пропорции)</span>
@@ -819,12 +751,12 @@
       <div class="input-row">
         <div class="field-group">
           <label class="field-label" for="aspectWidthInput">Ширина (px)</label>
-          <input type="number" id="aspectWidthInput" step="any" min="1" value="1920" placeholder="1920" inputmode="decimal" />
+          <input type="number" id="aspectWidthInput" step="any" min="1" value="1920" inputmode="decimal" />
         </div>
         <div class="divider-x">×</div>
         <div class="field-group">
           <label class="field-label" for="aspectHeightInput">Высота (px)</label>
-          <input type="number" id="aspectHeightInput" step="any" min="1" value="1080" placeholder="1080" inputmode="decimal" />
+          <input type="number" id="aspectHeightInput" step="any" min="1" value="1080" inputmode="decimal" />
         </div>
       </div>
 
@@ -845,7 +777,6 @@
       </div>
     </section>
 
-    <!-- Quality / Render Resolution -->
     <section class="card">
       <div class="card-header">
         <span class="card-title">Качество / Детализация (Высота)</span>
@@ -853,15 +784,7 @@
       </div>
       <div class="field-group">
         <label class="field-label" for="qualityInput">Высота рендера в пикселях (p)</label>
-        <input
-          type="number"
-          id="qualityInput"
-          step="1"
-          min="1"
-          value="720"
-          placeholder="1080, 720, 144 или 1"
-          inputmode="numeric"
-        />
+        <input type="number" id="qualityInput" step="1" min="1" value="720" inputmode="numeric" />
       </div>
       <div class="chips" id="qualityChips">
         <button type="button" class="chip" data-q="1">1p (Экстрим)</button>
@@ -874,7 +797,6 @@
       </div>
     </section>
 
-    <!-- Render & Export -->
     <section class="export-card">
       <button type="button" class="btn-export" id="exportBtn" disabled>
         <span>⚡ Рендер и экспорт видео</span>
@@ -885,7 +807,7 @@
           <div class="progress-bar-fill" id="progressFill"></div>
         </div>
         <div class="progress-meta">
-          <span id="progressStatus">Рендеринг в реальном времени...</span>
+          <span id="progressStatus">Рендеринг...</span>
           <span id="progressPercent">0%</span>
         </div>
       </div>
@@ -896,12 +818,10 @@
     </section>
   </main>
 
-  <!-- Hidden source video element -->
   <video id="sourceVideo" playsinline crossorigin="anonymous" style="display: none;"></video>
 
   <script>
     (() => {
-      // DOM Elements
       const fileInput = document.getElementById('fileInput');
       const headerUploadBtn = document.getElementById('headerUploadBtn');
       const centerUploadBtn = document.getElementById('centerUploadBtn');
@@ -949,10 +869,9 @@
       const progressPercent = document.getElementById('progressPercent');
       const downloadLink = document.getElementById('downloadLink');
 
-      // Application State
       const FPS = 30;
       let fitMode = 'cover';
-      let forcedStreamType = 'auto'; // 'auto' | 'video' | 'ts'
+      let forcedStreamType = 'auto';
       let isVideoLoaded = false;
       let isRendering = false;
       let trimStartSec = 0;
@@ -963,7 +882,6 @@
       let mediaRecorder = null;
       let recordedChunks = [];
 
-      // Web Audio API nodes
       let audioCtx = null;
       let audioSourceNode = null;
       let audioDestNode = null;
@@ -973,7 +891,6 @@
         urlStatus.className = 'url-status' + (state ? ` ${state}` : '');
       }
 
-      // Extract Google Drive file ID and build direct download URLs
       function resolveVideoUrls(rawUrl) {
         const trimmed = rawUrl.trim();
         const driveMatch =
@@ -986,7 +903,6 @@
           const direct = `https://drive.google.com/uc?export=download&confirm=t&id=${id}`;
           const driveusercontent = `https://drive.usercontent.google.com/download?id=${id}&export=download&confirm=t`;
           return {
-            isDrive: true,
             primary: driveusercontent,
             fallbacks: [
               direct,
@@ -997,13 +913,11 @@
         }
 
         return {
-          isDrive: false,
           primary: trimmed,
           fallbacks: [`https://corsproxy.io/?${encodeURIComponent(trimmed)}`]
         };
       }
 
-      // Detect MPEG-TS magic sync byte (0x47 every 188 bytes) from ArrayBuffer
       function looksLikeMpegTsBuffer(arrayBuffer) {
         const bytes = new Uint8Array(arrayBuffer);
         if (bytes.length < 377) return false;
@@ -1046,10 +960,10 @@
         return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}.${tenths}`;
       }
 
-      function getSafeSpeed() {
+      function getExactSpeed() {
         const raw = parseFloat(String(speedInput.value).replace(',', '.'));
         if (!Number.isFinite(raw) || raw <= 0) return 1;
-        return Math.min(Math.max(raw, 0.05), 16);
+        return raw;
       }
 
       function getSafeAspect() {
@@ -1108,9 +1022,18 @@
         updateTimeUI();
       }
 
+      function applyPlaybackRateSmoothly() {
+        if (!isVideoLoaded) return;
+        const speed = getExactSpeed();
+        const nativeRate = Math.min(Math.max(speed, 0.0625), 16);
+        try {
+          sourceVideo.playbackRate = nativeRate;
+        } catch (e) {}
+      }
+
       function updateSettings() {
         const { width, height, aspect } = computeRenderDimensions();
-        const speed = getSafeSpeed();
+        const speed = getExactSpeed();
         const lowResPixelated = height <= 144;
 
         if (previewCanvas.width !== width || previewCanvas.height !== height) {
@@ -1124,13 +1047,7 @@
         }
         previewCanvas.classList.toggle('pixelated', lowResPixelated);
 
-        if (isVideoLoaded) {
-          try {
-            sourceVideo.playbackRate = speed;
-          } catch (e) {
-            sourceVideo.playbackRate = Math.min(Math.max(speed, 0.0625), 16);
-          }
-        }
+        applyPlaybackRateSmoothly();
 
         speedSummary.textContent = `${speedInput.value && parseFloat(speedInput.value) > 0 ? speedInput.value : '1'}×`;
         aspectSummary.textContent = `${aspect.w} × ${aspect.h}`;
@@ -1148,7 +1065,7 @@
           return;
         }
         const dur = getEffectiveDuration();
-        const speed = getSafeSpeed();
+        const speed = getExactSpeed();
         const trimmedSpan = Math.max(0, trimEndSec - trimStartSec);
         const totalOutput = trimmedSpan / speed;
 
@@ -1195,7 +1112,7 @@
         }
       }
 
-      function renderLoop() {
+      function mainLoop() {
         if (isVideoLoaded) {
           if (!sourceVideo.paused && sourceVideo.currentTime >= trimEndSec) {
             if (isRendering) {
@@ -1210,16 +1127,16 @@
           updateTimeUI();
 
           if (isRendering) {
-            const clipDuration = Math.max(0.001, trimEndSec - trimStartSec);
-            const elapsedInClip = Math.max(0, sourceVideo.currentTime - trimStartSec);
-            const pct = Math.min(100, Math.max(0, (elapsedInClip / clipDuration) * 100));
+            const clipDuration = Math.max(0.01, trimEndSec - trimStartSec);
+            const elapsed = Math.max(0, sourceVideo.currentTime - trimStartSec);
+            const pct = Math.min(100, Math.max(0, (elapsed / clipDuration) * 100));
             progressFill.style.width = `${pct.toFixed(1)}%`;
             progressPercent.textContent = `${Math.round(pct)}%`;
           }
         }
-        requestAnimationFrame(renderLoop);
+        requestAnimationFrame(mainLoop);
       }
-      requestAnimationFrame(renderLoop);
+      requestAnimationFrame(mainLoop);
 
       function ensureAudioRouting() {
         if (audioCtx) {
@@ -1272,7 +1189,6 @@
         }
       }
 
-      // Load from URL or Google Drive
       async function loadFromUrl() {
         const rawUrl = videoUrlInput.value.trim();
         if (!rawUrl || isRendering) return;
@@ -1286,7 +1202,6 @@
         const candidates = [resolved.primary, ...resolved.fallbacks];
         const urlLower = rawUrl.toLowerCase();
 
-        // Try fetching into Blob first so Canvas export & TS detection work without CORS taint
         for (let i = 0; i < candidates.length; i++) {
           const candidateUrl = candidates[i];
           try {
@@ -1295,10 +1210,7 @@
             if (!res.ok) continue;
 
             const contentType = (res.headers.get('content-type') || '').toLowerCase();
-            if (contentType.includes('text/html')) {
-              // Google Drive virus-scan warning or private file HTML page
-              continue;
-            }
+            if (contentType.includes('text/html')) continue;
 
             const buffer = await res.arrayBuffer();
             if (!buffer || buffer.byteLength < 1024) continue;
@@ -1318,18 +1230,15 @@
             setUrlStatus(`Загружено (${(buffer.byteLength / (1024 * 1024)).toFixed(2)} МБ${isTs ? ', MPEG-TS' : ''})`, 'ok');
             loadUrlBtn.disabled = false;
             return;
-          } catch (err) {
-            // Continue to next fallback
-          }
+          } catch (err) {}
         }
 
-        // Direct <video> / mpegts stream fallback if CORS blocks fetch()
         const useTsDirect =
           forcedStreamType === 'ts' ||
           (forcedStreamType === 'auto' && (urlLower.includes('.ts') || urlLower.includes('.m2ts')));
 
         attachMediaToPlayer(resolved.primary, useTsDirect);
-        setUrlStatus('Подключено напрямую (если не играет — проверьте доступ по ссылке на Google Диске)', 'ok');
+        setUrlStatus('Подключено напрямую', 'ok');
         loadUrlBtn.disabled = false;
       }
 
@@ -1343,7 +1252,6 @@
         pill.classList.add('active');
       });
 
-      // Local File Loading
       function isTransportStreamFile(file) {
         const name = (file.name || '').toLowerCase();
         return name.endsWith('.ts') || name.endsWith('.m2ts') || file.type === 'video/mp2t';
@@ -1415,7 +1323,7 @@
 
       sourceVideo.addEventListener('error', () => {
         if (!isVideoLoaded) {
-          setUrlStatus('Не удалось открыть видео. Убедитесь, что в Google Диске включен доступ «Все, у кого есть ссылка».', 'error');
+          setUrlStatus('Не удалось открыть видео. Проверьте доступ по ссылке на Google Диске.', 'error');
         }
       });
 
@@ -1600,6 +1508,7 @@
         qualityInput.disabled = locked;
       }
 
+      // Continuous playback export without per-frame currentTime seeking lag
       async function startExport() {
         if (!isVideoLoaded || isRendering) return;
 
@@ -1607,6 +1516,7 @@
         syncTrimUI();
         updateSettings();
 
+        const speed = getExactSpeed();
         isRendering = true;
         recordedChunks = [];
         setControlsLocked(true);
@@ -1615,7 +1525,7 @@
         progressContainer.style.display = 'flex';
         progressFill.style.width = '0%';
         progressPercent.textContent = '0%';
-        progressStatus.textContent = 'Подготовка отрезка...';
+        progressStatus.textContent = `Рендеринг (${speed}×)...`;
 
         exportBtn.classList.add('recording');
         exportBtn.innerHTML = '<span>⏹ Остановить рендер</span>';
@@ -1629,7 +1539,7 @@
             resolve();
           };
           sourceVideo.addEventListener('seeked', onSeeked);
-          setTimeout(resolve, 350);
+          setTimeout(resolve, 250);
         });
 
         drawCurrentFrame();
@@ -1637,7 +1547,7 @@
         const canvasStream = previewCanvas.captureStream(FPS);
         const combinedTracks = [...canvasStream.getVideoTracks()];
 
-        if (audioDestNode && audioDestNode.stream) {
+        if (speed >= 0.25 && speed <= 4 && audioDestNode && audioDestNode.stream) {
           const audioTracks = audioDestNode.stream.getAudioTracks();
           if (audioTracks.length > 0) {
             combinedTracks.push(audioTracks[0]);
@@ -1646,13 +1556,10 @@
 
         const combinedStream = new MediaStream(combinedTracks);
         const mimeType = getSupportedMimeType();
-
         const pixelCount = previewCanvas.width * previewCanvas.height;
         const videoBitsPerSecond = Math.max(150_000, Math.min(8_000_000, pixelCount * 4));
 
-        const options = mimeType
-          ? { mimeType, videoBitsPerSecond }
-          : { videoBitsPerSecond };
+        const options = mimeType ? { mimeType, videoBitsPerSecond } : { videoBitsPerSecond };
 
         try {
           mediaRecorder = new MediaRecorder(combinedStream, options);
@@ -1676,7 +1583,6 @@
           downloadObjectURL = URL.createObjectURL(blob);
 
           const { width, height } = computeRenderDimensions();
-          const speed = getSafeSpeed();
           downloadLink.href = downloadObjectURL;
           downloadLink.download = `video_${width}x${height}_${speed}x.${ext}`;
           downloadLink.innerHTML = `<span>⬇ Скачать .${ext.toUpperCase()} (${(blob.size / (1024 * 1024)).toFixed(2)} МБ)</span>`;
@@ -1692,14 +1598,14 @@
           exportBtn.innerHTML = '<span>⚡ Рендер и экспорт видео</span>';
         };
 
-        progressStatus.textContent = 'Идет запись выбранного фрагмента...';
         mediaRecorder.start(100);
-        updateSettings();
+        applyPlaybackRateSmoothly();
         sourceVideo.play();
       }
 
       function finishExport() {
         if (!isRendering) return;
+        isRendering = false;
         sourceVideo.pause();
         if (mediaRecorder && mediaRecorder.state !== 'inactive') {
           mediaRecorder.stop();
